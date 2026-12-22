@@ -30,6 +30,11 @@ jobs:
         with:
           version: ${{ matrix.oscript_version }}
 
+      # OneScript 1.x под Mono запрашивает libdl.so по имени, без версии.
+      - name: Подготовка Native API для Mono
+        if: runner.os == 'Linux'
+        run: ln -s /usr/lib/x86_64-linux-gnu/libdl.so.2 "$(dirname "$(command -v oscript)")/libdl.so"
+
       # Установка зависимостей пакета
       - name: Установка зависимостей
         run: |

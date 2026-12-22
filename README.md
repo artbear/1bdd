@@ -49,6 +49,9 @@ sudo apt-get install locales libxtst6 libx11-6 libxrandr2 libxcb1
 sudo locale-gen ru_RU.UTF-8
 ```
 
+OneScript 1.x под Mono загружает `libdl.so` по имени. Если в системе есть только `libdl.so.2`,
+создайте рядом с `oscript.exe` символическую ссылку `libdl.so` на эту библиотеку.
+
 Идеи черпаются из проекта [Cucumber](https://cucumber.io).
 
 Основная документация находится [в каталоге документации](./docs/readme.md)

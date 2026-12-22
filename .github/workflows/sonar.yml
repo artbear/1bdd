@@ -9,7 +9,8 @@ jobs:
   sonar:
     uses: autumn-library/workflows/.github/workflows/sonar.yml@v1
     with:
-      github_repository: artbear/1bdd # change me!
+      github_repository: artbear/1bdd
+      os_version: windows-latest
+      oscript_version: "1.9.4"
     secrets:
       SONAR_TOKEN: ${{ secrets.SONARQUBE_TOKEN }}
-      # SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
