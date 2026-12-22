@@ -13,12 +13,12 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest]
-        oscript_version: ['1.8.3']
+        oscript_version: ['1.9.4']
         
     steps:
       # Загрузка проекта
       - name: Актуализация
-        uses: actions/checkout@v2
+        uses: actions/checkout@v7.0.1
 
       - name: Подготовка локали VanessaExt
         if: runner.os == 'Linux'
@@ -26,7 +26,7 @@ jobs:
 
       # Установка OneScript конкретной версии
       - name: Установка OneScript
-        uses: otymko/setup-onescript@v1.1
+        uses: otymko/setup-onescript@v1.5.1
         with:
           version: ${{ matrix.oscript_version }}
 
@@ -34,7 +34,7 @@ jobs:
       - name: Установка зависимостей
         run: |
           opm install opm
-          opm install --dev
+          opm install -l --dev
           
       # Задача тестирования, в результате ожидается успешное выполнение
       - name: Тестирование

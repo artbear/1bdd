@@ -14,3 +14,4 @@ bdd-exec.xml
 .scannerwork/
 oscript_modules/
 coverage/
+/out/genericCoverage.xml

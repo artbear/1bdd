@@ -34,7 +34,7 @@
 `1bdd` - инструмент для выполнения автоматизированных требований/тестов, написанных на обычном, не программном языке.
 
 Иными словами, это консольный фреймворк, реализующий `BDD` для проекта [OneScript](https://github.com/EvilBeaver/OneScript).
-Для Windows и Linux (x86 и x86-64).
+Требуется OneScript 1.9.2 или новее для Windows или Linux (x86 и x86-64).
 
 Для разбора Gherkin используется [VanessaExt 1.3.9.179](https://github.com/lintest/VanessaExt/releases/tag/1.3.9.179).
 Архив Native API [AddIn.zip](src/VanessaExt/AddIn.zip), [лицензия](src/VanessaExt/LICENSE)

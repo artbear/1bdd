@@ -6,10 +6,6 @@ name: Контроль качества
 # Любой пуш и pr в проекте но с фильтром по основному проекту
 on: [push, pull_request]
 
-env:
-  # отключение безопасности установки
-  ACTIONS_ALLOW_UNSECURE_COMMANDS: true
-
 jobs:
   build:
     if: github.repository == 'artbear/1bdd'
@@ -18,20 +14,14 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest]
-        oscript_version: ['1.8.3']
+        oscript_version: ['1.9.4']
 
     steps:
       # Загрузка проекта
       - name: Актуализация
-        uses: actions/checkout@v2
+        uses: actions/checkout@v7.0.1
         with:
           fetch-depth: 0
-
-      # https://stackoverflow.com/questions/58033366/how-to-get-current-branch-within-github-actions
-      - name: Извлечение имени текущей ветки
-        shell: bash
-        run: echo "##[set-output name=branch;]$(echo ${GITHUB_REF#refs/heads/})"
-        id: extract_branch
 
       - name: Подготовка локали VanessaExt
         if: runner.os == 'Linux'
@@ -39,7 +29,7 @@ jobs:
 
       # Установка OneScript конкретной версии
       - name: Установка OneScript
-        uses: otymko/setup-onescript@v1.1
+        uses: otymko/setup-onescript@v1.5.1
         with:
           version: ${{ matrix.oscript_version }}
 
@@ -47,7 +37,7 @@ jobs:
       - name: Установка зависимостей
         run: |
           opm install opm
-          opm install --dev
+          opm install -l --dev
 
       # Запуск тестов и сбор покрытия кода
       - name: Покрытие кода
@@ -55,31 +45,25 @@ jobs:
 
       - name: Извлечение версии пакета
         shell: bash
-        # run: echo "##[set-output name=version;]`cat src/Модули/Константы_1bdd.os | grep "ВерсияПродукта\s*=" | sed 's|[^"]*"||' | sed -r 's/".+//'`"
         run: echo "version=`cat packagedef | grep ".Версия(" | sed 's|[^"]*"||' | sed -r 's/".+//'`" >> $GITHUB_OUTPUT
         id: extract_version
 
       - name: Установка Sonar-scanner
-        uses: warchant/setup-sonar-scanner@v1
+        uses: warchant/setup-sonar-scanner@v10
 
-      # Анализ проекта в SonarQube (ветка)
-      - name: Анализ в SonarQube (branch)
-        if: github.event_name == 'push'
-        run: sonar-scanner
-            -Dsonar.login=${{ secrets.SONARQUBE_TOKEN }}
-            -Dsonar.host.url=${{ secrets.SONARQUBE_HOST }}
-            -Dsonar.branch.name=${{ steps.extract_branch.outputs.branch }}
-            -Dsonar.projectVersion=${{ steps.extract_version.outputs.version }}
-
-      # Анализ проекта в SonarQube (PR)
-      # https://docs.sonarqube.org/latest/analysis/pull-request/
-      - name: Анализ в SonarQube (pull-request)
-        if: github.event_name == 'pull_request'
-        run: sonar-scanner
-            -Dsonar.login=${{ secrets.SONARQUBE_TOKEN }}
-            -Dsonar.host.url=${{ secrets.SONARQUBE_HOST }}
-            -Dsonar.branch.name=${{ steps.extract_branch.outputs.branch }}
-            -Dsonar.pullrequest.key=${{ github.event.pull_request.number }}
-            -Dsonar.pullrequest.branch=${{ github.event.pull_request.head.ref }}
-            -Dsonar.pullrequest.base=${{ github.event.pull_request.base.ref }}
-            -Dsonar.scm.revision=${{ github.event.pull_request.head.sha }}
+      - name: Анализ проекта в SonarQube
+        env:
+          SONAR_TOKEN: ${{ secrets.SONARQUBE_TOKEN }}
+          SONAR_HOST_URL: ${{ secrets.SONARQUBE_HOST }}
+          PROJECT_VERSION: ${{ steps.extract_version.outputs.version }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = "pull_request" ]; then
+            sonar-scanner "-Dsonar.pullrequest.key=$PR_NUMBER" \
+              "-Dsonar.pullrequest.branch=$GITHUB_HEAD_REF" \
+              "-Dsonar.pullrequest.base=$GITHUB_BASE_REF" \
+              "-Dsonar.scm.revision=$HEAD_SHA"
+          else
+            sonar-scanner "-Dsonar.branch.name=$GITHUB_REF_NAME" "-Dsonar.projectVersion=$PROJECT_VERSION"
+          fi
