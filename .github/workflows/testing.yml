@@ -20,6 +20,10 @@ jobs:
       - name: Актуализация
         uses: actions/checkout@v2
 
+      - name: Подготовка локали VanessaExt
+        if: runner.os == 'Linux'
+        run: sudo locale-gen ru_RU.UTF-8
+
       # Установка OneScript конкретной версии
       - name: Установка OneScript
         uses: otymko/setup-onescript@v1.1

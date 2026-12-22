@@ -33,6 +33,10 @@ jobs:
         run: echo "##[set-output name=branch;]$(echo ${GITHUB_REF#refs/heads/})"
         id: extract_branch
 
+      - name: Подготовка локали VanessaExt
+        if: runner.os == 'Linux'
+        run: sudo locale-gen ru_RU.UTF-8
+
       # Установка OneScript конкретной версии
       - name: Установка OneScript
         uses: otymko/setup-onescript@v1.1
