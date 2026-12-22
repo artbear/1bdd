@@ -34,7 +34,23 @@
 `1bdd` - инструмент для выполнения автоматизированных требований/тестов, написанных на обычном, не программном языке.
 
 Иными словами, это консольный фреймворк, реализующий `BDD` для проекта [OneScript](https://github.com/EvilBeaver/OneScript).
-Для Windows и Linux.
+Требуется OneScript 1.9.2 или новее для Windows или Linux (x86 и x86-64).
+
+Для разбора Gherkin используется [VanessaExt 1.3.9.179](https://github.com/lintest/VanessaExt/releases/tag/1.3.9.179).
+Архив Native API [AddIn.zip](src/VanessaExt/AddIn.zip), [лицензия](src/VanessaExt/LICENSE)
+и [русские ключевые слова](src/VanessaExt/keywords.json) входят в пакет 1BDD.
+Отдельно устанавливать компоненту не требуется.
+
+В Linux для VanessaExt нужны локаль `ru_RU.UTF-8` и библиотеки X11.
+В Ubuntu их можно подготовить командами
+
+```sh
+sudo apt-get install locales libxtst6 libx11-6 libxrandr2 libxcb1
+sudo locale-gen ru_RU.UTF-8
+```
+
+OneScript 1.x под Mono загружает `libdl.so` по имени. Если в системе есть только `libdl.so.2`,
+создайте рядом с `oscript.exe` символическую ссылку `libdl.so` на эту библиотеку.
 
 Идеи черпаются из проекта [Cucumber](https://cucumber.io).
 

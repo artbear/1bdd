@@ -13,24 +13,33 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest]
-        oscript_version: ['1.8.3']
+        oscript_version: ['1.9.4']
         
     steps:
       # Загрузка проекта
       - name: Актуализация
-        uses: actions/checkout@v2
+        uses: actions/checkout@v7.0.1
+
+      - name: Подготовка локали VanessaExt
+        if: runner.os == 'Linux'
+        run: sudo locale-gen ru_RU.UTF-8
 
       # Установка OneScript конкретной версии
       - name: Установка OneScript
-        uses: otymko/setup-onescript@v1.1
+        uses: otymko/setup-onescript@v1.5.1
         with:
           version: ${{ matrix.oscript_version }}
+
+      # OneScript 1.x под Mono запрашивает libdl.so по имени, без версии.
+      - name: Подготовка Native API для Mono
+        if: runner.os == 'Linux'
+        run: ln -s /usr/lib/x86_64-linux-gnu/libdl.so.2 "$(dirname "$(command -v oscript)")/libdl.so"
 
       # Установка зависимостей пакета
       - name: Установка зависимостей
         run: |
           opm install opm
-          opm install --dev
+          opm install -l --dev
           
       # Задача тестирования, в результате ожидается успешное выполнение
       - name: Тестирование

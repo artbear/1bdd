@@ -13,4 +13,6 @@ jobs:
         oscript_version: ['stable', 'dev']
     uses: autumn-library/workflows/.github/workflows/test.yml@v1
     with:
+      # VanessaExt поставляется для Windows и Linux.
+      os_versions: '["ubuntu-latest", "windows-latest"]'
       oscript_version: ${{ matrix.oscript_version }}
